@@ -41,6 +41,57 @@ helm install {{ template "chart.name" . }} oci://ghcr.io/semaphoreui/charts/{{ t
 helm install {{ template "chart.name" . }} oci://ghcr.io/semaphoreui/charts/{{ template "chart.name" . }} --set image.repository=public.ecr.aws/semaphore/pro/server
 ```
 
+## Upgrading
+
+### To 17.0.0
+
+This release contains breaking changes:
+
+- Semaphore UI is updated to 2.20. BoltDB support was removed from Semaphore UI in 2.19.
+- `database.type: bolt` is no longer accepted. The default is now `sqlite`, stored at
+  `/var/lib/semaphore/database.sqlite`. The volume claim keeps its `<fullname>-boltdb` name,
+  so the volume of an existing installation is reused.
+
+If you use `mysql` or `postgres`, no action is required.
+
+If you use BoltDB (the default of chart 16.x and earlier), read this before upgrading:
+
+- **Data is not migrated automatically.** After a plain upgrade Semaphore UI starts with an empty SQLite database.
+  The BoltDB file stays untouched on the volume.
+- Do not upgrade with `--reuse-values`: the stored values still contain `database.type: bolt` and are rejected.
+- Only Semaphore UI 2.18 can read a BoltDB file, so the data has to be imported while still running 2.18.
+
+Migration. `<fullname>` is the name of the deployment, usually `<release>-semaphore`.
+Back up the volume first.
+
+```console
+# 1. Upgrade the chart, but stay on Semaphore UI 2.18.
+#    Semaphore UI creates an empty SQLite database next to the BoltDB file.
+helm upgrade <release> semaphoreui/semaphore --version 17.0.0 -f values.yaml \
+  --set image.tag=v2.18.31
+
+# 2. Import the BoltDB data into the SQLite database
+kubectl exec deploy/<fullname> -- semaphore migrate \
+  --config /etc/semaphore/config.json \
+  --from-boltdb /var/lib/semaphore/database.boltdb \
+  --merge-existing-users
+
+# 3. Check the data in the UI, then switch to the chart's Semaphore UI version
+helm upgrade <release> semaphoreui/semaphore --version 17.0.0 -f values.yaml
+```
+
+The import does not copy secret variables of environments (variable groups). Re-enter them after the migration.
+Users, projects, keys, repositories, inventories, templates, schedules and the task history are imported.
+
+If you already upgraded without migrating, the data is still in the BoltDB file. The import fails on a SQLite
+database created by Semaphore UI 2.20, so remove that database after step 1 and then continue with step 2.
+This deletes everything created since the upgrade.
+
+```console
+kubectl exec deploy/<fullname> -- sh -c 'rm -f /var/lib/semaphore/database.sqlite*'
+kubectl rollout restart deploy/<fullname>
+```
+
 ## Example for Values
 
 ### Create `admin` user
