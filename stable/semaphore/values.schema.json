@@ -86,7 +86,7 @@
       "properties": {
         "type": {
           "type": "string",
-          "enum": ["bolt", "mysql", "postgres"],
+          "enum": ["sqlite", "mysql", "postgres"],
           "description": "Type of database backend"
         },
         "usernameFromSecret": {
@@ -131,22 +131,22 @@
         },
         "path": {
           "type": "string",
-          "description": "Path for the boltdb"
+          "description": "Path for the SQLite database file"
         },
         "persistence": {
           "type": "object",
           "properties": {
             "enabled": {
               "type": "boolean",
-              "description": "Enable persistence for boltdb"
+              "description": "Enable persistence for SQLite database"
             },
             "size": {
               "type": "string",
-              "description": "Size for boltdb volume"
+              "description": "Size for SQLite database volume"
             },
             "storageClass": {
               "type": ["string", "null"],
-              "description": "Storage class used for boltdb volume"
+              "description": "Storage class used for SQLite database volume"
             },
             "accessModes": {
               "type": "array",
@@ -154,7 +154,7 @@
                 "type": "string",
                 "enum": ["ReadWriteOnce", "ReadOnlyMany", "ReadWriteMany"]
               },
-              "description": "Access modes used for boltdb volume"
+              "description": "Access modes used for SQLite database volume"
             },
             "existingClaim": {
               "type": ["string", "null"],

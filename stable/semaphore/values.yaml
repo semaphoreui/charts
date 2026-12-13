@@ -123,7 +123,7 @@ persistence:
   # -- Enable persistence for workdir
   enabled: true
 
-  # -- Size for boltdb volume
+  # -- Size for workdir volume
   size: 10G
 
   # -- Storage class used for workdir volume
@@ -204,7 +204,7 @@ general:
 
 database:
   # -- Type of database backend
-  type: bolt
+  type: sqlite
 
   # -- Read username from secret
   usernameFromSecret: true
@@ -236,20 +236,20 @@ database:
   # -- Options for database connection
   options: {}
 
-  # -- Path for the boltdb
-  path: /var/lib/semaphore/database.boltdb
+  # -- Path for the SQLite database file
+  path: /var/lib/semaphore/database.sqlite
 
   persistence:
-    # -- Enable persistence for boltdb
+    # -- Enable persistence for SQLite database
     enabled: true
 
-    # -- Size for boltdb volume
+    # -- Size for SQLite database volume
     size: 5G
 
-    # -- Storage class used for boltdb volume
+    # -- Storage class used for SQLite database volume
     storageClass:
 
-    # -- Access modes used for boltdb volume
+    # -- Access modes used for SQLite database volume
     accessModes:
       - ReadWriteOnce
 

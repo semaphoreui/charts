@@ -1,9 +1,10 @@
-{{- if and (not .Values.database.persistence.existingClaim) (.Values.database.persistence.enabled) (eq .Values.database.type "bolt") }}
+{{- if and (not .Values.database.persistence.existingClaim) (.Values.database.persistence.enabled) (eq .Values.database.type "sqlite") }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 
 metadata:
+  {{- /* The claim keeps its historical "-boltdb" name: renaming it would make Helm delete the volume of existing installations on upgrade. */}}
   name: {{ include "semaphoreui.fullname" . }}-boltdb
   namespace: {{ .Release.Namespace }}
   labels:
